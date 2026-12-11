@@ -1,0 +1,17 @@
+# Copy to ~/.config/dictate/config.toml (every key is optional; these are the defaults)
+model = "base.en"          # tiny.en | base.en | small.en | distil-small.en
+device = "auto"            # auto = GPU (cuBLAS from the venv), CPU fallback | cuda | cpu
+compute_type = "auto"      # auto = int8_float16 on GPU, int8 on CPU
+cpu_threads = 4
+language = "en"
+beam_size = 1              # greedy: fastest
+initial_prompt = ""        # vocabulary hint, e.g. "Hyprland, Quickshell, Arch Linux, uv"
+output = "type"            # type = wtype keystrokes | paste = clipboard + Ctrl+V (Ctrl+Shift+V in terminals), clipboard restored
+type_delay_ms = 0          # raise to 2-5 if an app drops characters
+append_space = true        # trailing space so consecutive dictations join up
+max_seconds = 120
+silence_stop_seconds = 0   # e.g. 2.0 = auto-stop after 2 s of silence once you've spoken
+audio_target = ""          # pw-record --target (see `wpctl status`); empty = default mic
+bottom_margin = 56         # overlay distance from the bottom edge, px
+theme_colors = "~/.local/state/quickshell/user/generated/colors.json"  # matugen JSON; missing = dark default
+warmup = true

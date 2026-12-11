@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# dictate [toggle|start|stop|cancel|status]
+#   toggle (default): start recording, or stop + transcribe + type if already recording
+#   start / stop:     for push-to-talk (bind start on key press, stop on key release)
+#   cancel:           discard the current recording
+DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+LOCK="${XDG_RUNTIME_DIR:-/tmp/dictate-$(id -u)}/dictate.lock"
+
+running() { [[ -f $LOCK ]] && ! flock -n "$LOCK" true 2>/dev/null; }
+sig() { running && kill "-$1" "$(<"$LOCK")" 2>/dev/null; }
+launch() {
+    if [[ -n ${DICTATE_FOREGROUND:-} ]]; then
+        exec "$DIR/.venv/bin/python" "$DIR/dictate.py"
+    fi
+    # detach so the keybind returns at once; errors go to the log
+    setsid -f "$DIR/.venv/bin/python" "$DIR/dictate.py" \
+        >>"${XDG_STATE_HOME:-$HOME/.local/state}/dictate.log" 2>&1 </dev/null
+}
+
+case "${1:-toggle}" in
+    toggle) if running; then sig USR1; else launch; fi ;;
+    start) running || launch ;;
+    stop) sig USR1 ;;
+    cancel) sig USR2 ;;
+    status) if running; then echo "recording (pid $(<"$LOCK"))"; else echo idle; fi ;;
+    *) echo "usage: dictate [toggle|start|stop|cancel|status]" >&2; exit 2 ;;
+esac

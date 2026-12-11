@@ -1,0 +1,12 @@
+[project]
+name = "dictate"
+version = "0.1.0"
+description = "Push-key speech-to-text for Hyprland (faster-whisper + Quickshell overlay)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "faster-whisper>=1.1",
+    "numpy",
+]
+
+[project.optional-dependencies]
+gpu = ["nvidia-cublas-cu12"]
